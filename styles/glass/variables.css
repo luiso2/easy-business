@@ -1,0 +1,44 @@
+:root {
+  /* Glass effect variables */
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-bg-dark: rgba(0, 0, 0, 0.2);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-border-dark: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  --glass-shadow-dark: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  
+  /* Blur intensities */
+  --blur-sm: 4px;
+  --blur-md: 8px;
+  --blur-lg: 12px;
+  --blur-xl: 20px;
+  --blur-2xl: 40px;
+  
+  /* Animation timings */
+  --transition-glass: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-morph: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --transition-liquid: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+  
+  /* Liquid gradient colors */
+  --gradient-1: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+  --gradient-2: linear-gradient(135deg, rgba(88, 130, 255, 0.2), rgba(255, 88, 130, 0.2));
+  --gradient-3: linear-gradient(135deg, rgba(130, 255, 88, 0.2), rgba(88, 255, 255, 0.2));
+  --gradient-4: linear-gradient(135deg, rgba(255, 88, 255, 0.2), rgba(255, 255, 88, 0.2));
+  
+  /* Iridescent colors */
+  --iridescent-1: rgba(255, 88, 130, 0.15);
+  --iridescent-2: rgba(88, 130, 255, 0.15);
+  --iridescent-3: rgba(130, 255, 88, 0.15);
+  --iridescent-4: rgba(255, 255, 88, 0.15);
+}
+
+.dark {
+  --glass-bg: rgba(0, 0, 0, 0.3);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+  
+  --gradient-1: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+  --gradient-2: linear-gradient(135deg, rgba(88, 130, 255, 0.3), rgba(255, 88, 130, 0.3));
+  --gradient-3: linear-gradient(135deg, rgba(130, 255, 88, 0.3), rgba(88, 255, 255, 0.3));
+  --gradient-4: linear-gradient(135deg, rgba(255, 88, 255, 0.3), rgba(255, 255, 88, 0.3));
+}

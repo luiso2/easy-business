@@ -1,0 +1,32 @@
+/* Override all gray text to be black */
+.text-gray-500,
+.text-gray-600,
+.text-gray-700,
+.text-gray-800,
+.text-gray-900 {
+  color: black !important;
+}
+
+/* Ensure all p tags and headers are black */
+p, h1, h2, h3, h4, h5, h6, span, label {
+  color: black !important;
+}
+
+/* Keep only specific elements like icons and placeholders gray */
+.text-gray-400 {
+  color: #9ca3af !important; /* Keep search icons gray */
+}
+
+.text-gray-300 {
+  color: #d1d5db !important; /* Keep empty state icons gray */
+}
+
+/* Make sure table cells are black */
+td {
+  color: black !important;
+}
+
+/* Ensure CardDescription is black */
+.text-muted-foreground {
+  color: black !important;
+}

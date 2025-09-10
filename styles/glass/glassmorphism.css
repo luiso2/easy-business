@@ -1,0 +1,231 @@
+/* Base glass styles */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-md));
+  -webkit-backdrop-filter: blur(var(--blur-md));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: var(--transition-glass);
+}
+
+.glass-sm {
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
+}
+
+.glass-lg {
+  backdrop-filter: blur(var(--blur-lg));
+  -webkit-backdrop-filter: blur(var(--blur-lg));
+}
+
+.glass-xl {
+  backdrop-filter: blur(var(--blur-xl));
+  -webkit-backdrop-filter: blur(var(--blur-xl));
+}
+
+/* Liquid glass effect */
+.liquid-glass {
+  position: relative;
+  overflow: hidden;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-lg));
+  -webkit-backdrop-filter: blur(var(--blur-lg));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: var(--gradient-2);
+  animation: liquid-rotate 20s linear infinite;
+  opacity: 0.3;
+}
+
+.liquid-glass::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: var(--gradient-1);
+  border-radius: inherit;
+  opacity: 0.4;
+}
+
+/* Morphing glass animation */
+@keyframes liquid-rotate {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.1);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+/* Iridescent glass effect */
+.iridescent-glass {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-lg));
+  -webkit-backdrop-filter: blur(var(--blur-lg));
+  border: 1px solid var(--glass-border);
+  overflow: hidden;
+}
+
+.iridescent-glass::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    45deg,
+    var(--iridescent-1) 0%,
+    var(--iridescent-2) 25%,
+    var(--iridescent-3) 50%,
+    var(--iridescent-4) 75%,
+    var(--iridescent-1) 100%
+  );
+  background-size: 400% 400%;
+  animation: iridescent-shift 10s ease infinite;
+  opacity: 0.5;
+}
+
+@keyframes iridescent-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Frosted glass */
+.frosted-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.05)
+  );
+  backdrop-filter: blur(var(--blur-xl)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--blur-xl)) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+}
+
+/* Interactive hover effects */
+.glass-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-hover:hover {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(var(--blur-xl));
+  -webkit-backdrop-filter: blur(var(--blur-xl));
+  transform: translateY(-2px);
+  box-shadow: 
+    0 10px 40px 0 rgba(31, 38, 135, 0.25),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+/* Glow effect */
+.glass-glow {
+  position: relative;
+  box-shadow: 
+    0 0 20px rgba(88, 130, 255, 0.3),
+    0 0 40px rgba(88, 130, 255, 0.1),
+    inset 0 0 20px rgba(255, 255, 255, 0.1);
+}
+
+.glass-glow::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    circle at center,
+    rgba(88, 130, 255, 0.1) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.glass-glow:hover::before {
+  opacity: 1;
+}
+
+/* Liquid border animation */
+.liquid-border {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--blur-md));
+  -webkit-backdrop-filter: blur(var(--blur-md));
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.liquid-border::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(
+    45deg,
+    #ff0080,
+    #ff8c00,
+    #40e0d0,
+    #ff0080
+  );
+  background-size: 400% 400%;
+  animation: liquid-border-animation 3s ease infinite;
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0.7;
+}
+
+@keyframes liquid-border-animation {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Responsive glass adjustments */
+@media (max-width: 768px) {
+  .glass,
+  .liquid-glass,
+  .iridescent-glass,
+  .frosted-glass {
+    backdrop-filter: blur(var(--blur-sm));
+    -webkit-backdrop-filter: blur(var(--blur-sm));
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass::before,
+  .iridescent-glass::before,
+  .liquid-border::before {
+    animation: none;
+  }
+  
+  .glass-hover {
+    transition: none;
+  }
+}
