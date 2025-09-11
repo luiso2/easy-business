@@ -12,8 +12,14 @@ export default function Home() {
     const checkAuth = async () => {
       try {
         const response = await fetch('/api/auth/me');
-        setIsAuthenticated(response.ok);
+        if (response.ok) {
+          const data = await response.json();
+          setIsAuthenticated(true);
+        } else {
+          setIsAuthenticated(false);
+        }
       } catch (error) {
+        console.error('Auth check error:', error);
         setIsAuthenticated(false);
       } finally {
         setLoading(false);

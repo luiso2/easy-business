@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//mnt/c/**)",
+      "Bash(cd:*)",
+      "Bash(npm run dev:*)",
+      "Bash(curl:*)",
+      "Bash(PORT=3002 npm run dev)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
