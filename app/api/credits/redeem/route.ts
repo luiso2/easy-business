@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { pool } from '@/lib/database/db';
+import pool from '@/lib/database/connection';
 import { verifyToken } from '@/lib/auth/jwt';
 import { randomBytes } from 'crypto';
 
@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const payload = await verifyToken(token);
+    const payload = await verifyToken(token) as any;
     const body = await req.json();
     const { 
       customerId, 

@@ -17,7 +17,6 @@ import {
   Calendar,
   Search,
   Filter,
-  Download,
   RefreshCw,
   Eye,
   Edit,
@@ -148,30 +147,6 @@ export default function SubscriptionsPage() {
     setEditingSubscription({});
   };
 
-  const handleExport = () => {
-    const csvContent = [
-      ['Customer', 'Plan', 'Amount', 'Status', 'Start Date', 'Next Billing', 'Credits'],
-      ...subscriptions.map(s => [
-        s.customer,
-        s.plan,
-        `$${s.amount}`,
-        s.status,
-        s.startDate,
-        s.nextBilling,
-        s.credits?.toString() || '0'
-      ])
-    ].map(row => row.join(',')).join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `subscriptions-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
-    toast.success('Subscriptions exported successfully');
-  };
-
   const filteredSubscriptions = subscriptions.filter(sub =>
     sub.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
     sub.plan.toLowerCase().includes(searchTerm.toLowerCase())
@@ -186,16 +161,10 @@ export default function SubscriptionsPage() {
             <h1 className="text-3xl font-bold text-black">Subscriptions</h1>
             <p className="text-black mt-1">Manage all your customer subscriptions</p>
           </div>
-          <div className="flex gap-2">
-            <GlassButton variant="default" size="md" onClick={handleExport}>
-              <Download className="w-4 h-4 mr-2" />
-              Export
-            </GlassButton>
-            <GlassButton variant="primary" size="md" onClick={() => setShowCreateModal(true)}>
-              <Plus className="w-4 h-4 mr-2" />
-              New Subscription
-            </GlassButton>
-          </div>
+          <GlassButton variant="primary" size="md" onClick={() => setShowCreateModal(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            New Subscription
+          </GlassButton>
         </div>
       </StaggerItem>
 

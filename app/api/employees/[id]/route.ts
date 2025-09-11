@@ -3,9 +3,9 @@ import authService from '@/lib/services/auth.service';
 import { withAuth, createApiResponse, createErrorResponse, AuthenticatedRequest } from '@/lib/middleware/auth';
 import { UserRole } from '@/lib/types';
 
-export const GET = withAuth(async (req: AuthenticatedRequest, context?: { params?: { id: string } }) => {
+export const GET = withAuth(async (req: AuthenticatedRequest, context?: { params?: Promise<{ id: string }> }) => {
   const { businessId } = req.user!;
-  const id = context?.params?.id || '';
+  const { id } = await (context?.params || Promise.resolve({ id: '' }));
 
   try {
     const user = await authService.findUserById(id);
@@ -24,9 +24,9 @@ export const GET = withAuth(async (req: AuthenticatedRequest, context?: { params
   }
 }, { requiredRole: UserRole.SUPER_ADMIN });
 
-export const PUT = withAuth(async (req: AuthenticatedRequest, context?: { params?: { id: string } }) => {
+export const PUT = withAuth(async (req: AuthenticatedRequest, context?: { params?: Promise<{ id: string }> }) => {
   const { businessId } = req.user!;
-  const id = context?.params?.id || '';
+  const { id } = await (context?.params || Promise.resolve({ id: '' }));
 
   try {
     const updates = await req.json();
@@ -53,9 +53,9 @@ export const PUT = withAuth(async (req: AuthenticatedRequest, context?: { params
   }
 }, { requiredRole: UserRole.SUPER_ADMIN });
 
-export const DELETE = withAuth(async (req: AuthenticatedRequest, context?: { params?: { id: string } }) => {
+export const DELETE = withAuth(async (req: AuthenticatedRequest, context?: { params?: Promise<{ id: string }> }) => {
   const { businessId, userId } = req.user!;
-  const id = context?.params?.id || '';
+  const { id } = await (context?.params || Promise.resolve({ id: '' }));
 
   try {
     // Prevent self-deletion

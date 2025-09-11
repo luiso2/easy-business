@@ -21,7 +21,8 @@ import {
   BarChart3,
   Mail,
   Zap,
-  Code
+  Code,
+  FileText
 } from 'lucide-react';
 
 interface SidebarItem {
@@ -59,7 +60,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       name: 'Customers',
       href: '/admin/customers',
-      icon: <UserCheck size={20} />
+      icon: <UserCheck size={20} />,
+      badge: 'STRIPE'
     },
     {
       name: 'Subscriptions',
@@ -78,11 +80,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <Package size={20} />
     },
     {
-      name: 'Reports',
-      href: '/admin/reports',
-      icon: <BarChart3 size={20} />
-    },
-    {
       name: 'Integrations',
       href: '/admin/integrations',
       icon: <Zap size={20} />
@@ -93,10 +90,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <Mail size={20} />
     },
     {
-      name: 'HTML Embed',
-      href: '/admin/embed',
-      icon: <Code size={20} />,
-      badge: 'AI'
+      name: 'Templates',
+      href: '/admin/templates',
+      icon: <FileText size={20} />,
+      badge: 'NEW'
     },
     {
       name: 'Settings',
@@ -127,7 +124,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar */}
       <aside className={cn(
-        'fixed left-0 top-0 h-full bg-gradient-to-b from-gray-900 to-gray-800 text-white transition-all duration-300 z-40',
+        'fixed left-0 top-0 h-full bg-gradient-to-b from-gray-900 to-gray-800 transition-all duration-300 z-40',
         'flex flex-col',
         collapsed ? 'w-20' : 'w-64',
         mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
@@ -143,7 +140,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <Building2 size={24} />
               </div>
               <div>
-                <h2 className="font-semibold text-sm">{businessName}</h2>
+                <h2 className="font-semibold text-sm text-white">{businessName}</h2>
                 <p className="text-xs text-gray-400">{userRole}</p>
               </div>
             </div>
@@ -174,14 +171,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => setMobileOpen(false)}
                 >
                   <span className={cn(
-                    'flex-shrink-0',
-                    isActive(item.href) && 'text-white'
+                    'flex-shrink-0 text-white'
                   )}>
                     {item.icon}
                   </span>
                   {!collapsed && (
                     <>
-                      <span className="flex-1 text-sm font-medium">
+                      <span className="flex-1 text-sm font-medium text-white">
                         {item.name}
                       </span>
                       {item.badge && (
@@ -205,7 +201,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             collapsed && 'justify-center'
           )}>
             <LogOut size={20} />
-            {!collapsed && <span className="text-sm font-medium">Cerrar Sesión</span>}
+            {!collapsed && <span className="text-sm font-medium">Logout</span>}
           </button>
         </div>
       </aside>

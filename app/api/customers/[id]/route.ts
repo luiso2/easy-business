@@ -25,7 +25,7 @@ async function getUserFromToken(request: NextRequest) {
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getUserFromToken(request);
@@ -37,6 +37,7 @@ export async function PUT(
       );
     }
 
+    const { id } = await params;
     const body = await request.json();
     const { name, email, phone, is_active } = body;
 
@@ -48,7 +49,7 @@ export async function PUT(
         SET name = $1, email = $2, phone = $3, is_active = $4, updated_at = NOW()
         WHERE id = $5 AND business_id = $6
         RETURNING id, name, email, phone, is_active, updated_at`,
-        [name, email, phone, is_active, params.id, user.businessId]
+        [name, email, phone, is_active, id, user.businessId]
       );
 
       if (result.rows.length === 0) {
@@ -76,7 +77,7 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getUserFromToken(request);
@@ -88,12 +89,13 @@ export async function DELETE(
       );
     }
 
+    const { id } = await params;
     const client = await pool.connect();
     
     try {
       const result = await client.query(
         'DELETE FROM customers WHERE id = $1 AND business_id = $2 RETURNING id',
-        [params.id, user.businessId]
+        [id, user.businessId]
       );
 
       if (result.rows.length === 0) {

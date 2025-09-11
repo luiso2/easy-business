@@ -14,8 +14,12 @@ import {
   TrendingUp,
   Activity,
   CheckCircle,
-  Clock
+  Clock,
+  DollarSign,
+  ShoppingBag,
+  RefreshCw
 } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
@@ -24,19 +28,40 @@ export default function AdminDashboard() {
     coupons: 0,
     customers: 0,
   });
+  const [stripeData, setStripeData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchStripeData = async () => {
+    try {
+      setRefreshing(true);
+      const response = await fetch('/api/stripe/dashboard');
+      if (response.ok) {
+        const data = await response.json();
+        setStripeData(data);
+        
+        // Update stats with real Stripe data
+        setStats({
+          employees: 3, // Keep as is - not from Stripe
+          subscriptions: data.metrics?.subscriptions?.active || 0,
+          coupons: 12, // Keep as is - not from Stripe
+          customers: data.metrics?.customers?.total || 0,
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching Stripe data:', error);
+      toast.error('Failed to load Stripe data');
+    } finally {
+      setRefreshing(false);
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    // Simulated data - replace with real API calls
-    setTimeout(() => {
-      setStats({
-        employees: 3,
-        subscriptions: 45,
-        coupons: 12,
-        customers: 89,
-      });
-      setLoading(false);
-    }, 1000);
+    fetchStripeData();
+    // Auto-refresh every 30 seconds
+    const interval = setInterval(fetchStripeData, 30000);
+    return () => clearInterval(interval);
   }, []);
 
   const statCards = [
@@ -161,19 +186,21 @@ export default function AdminDashboard() {
           {statCards.map((card, index) => {
             const Icon = card.icon;
             return (
-              <GlassCard
+              <div
                 key={index}
-                variant="frosted"
-                glow
-                className="p-6 cursor-pointer transform transition-all duration-300 hover:scale-105"
                 onClick={() => window.location.href = card.href}
+                className="cursor-pointer"
               >
+                <GlassCard
+                  variant="frosted"
+                  glow
+                  className="p-6 transform transition-all duration-300 hover:scale-105"
+                >
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-black/60 text-sm font-medium mb-1">{card.title}</p>
-                    <p className="text-3xl font-bold bg-gradient-to-r text-transparent bg-clip-text" 
-                       style={{backgroundImage: `linear-gradient(135deg, var(--tw-gradient-stops))`}}
-                       className={`bg-gradient-to-r ${card.color}`}>
+                    <p className={`text-3xl font-bold bg-gradient-to-r text-transparent bg-clip-text ${card.color}`}
+                       style={{backgroundImage: `linear-gradient(135deg, var(--tw-gradient-stops))`}}>
                       {card.value}
                     </p>
                   </div>
@@ -187,10 +214,113 @@ export default function AdminDashboard() {
                   <span className="text-black/50 ml-2">from last month</span>
                 </div>
               </GlassCard>
+              </div>
             );
           })}
         </div>
       </StaggerItem>
+
+      {/* Stripe Metrics Section */}
+      {stripeData && (
+        <StaggerItem>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Revenue Metrics */}
+            <GlassCard variant="frosted" glow className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-black">Revenue Metrics</h3>
+                <button
+                  onClick={fetchStripeData}
+                  disabled={refreshing}
+                  className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                >
+                  <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+                </button>
+              </div>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-black/60">Total Revenue</span>
+                  <span className="text-xl font-bold text-green-600">
+                    {stripeData.metrics?.revenue?.total || '$0.00'}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-black/60">Monthly Revenue</span>
+                  <span className="text-xl font-bold text-blue-600">
+                    {stripeData.metrics?.revenue?.monthly || '$0.00'}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-black/60">MRR</span>
+                  <span className="text-xl font-bold text-purple-600">
+                    {stripeData.metrics?.revenue?.mrr || '$0.00'}
+                  </span>
+                </div>
+              </div>
+            </GlassCard>
+
+            {/* Subscription Metrics */}
+            <GlassCard variant="frosted" glow className="p-6">
+              <h3 className="text-lg font-semibold text-black mb-4">Subscription Status</h3>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-black/60">Active</span>
+                  <span className="text-xl font-bold text-green-600">
+                    {stripeData.metrics?.subscriptions?.active || 0}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-black/60">Trialing</span>
+                  <span className="text-xl font-bold text-yellow-600">
+                    {stripeData.metrics?.subscriptions?.trialing || 0}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-black/60">Churn Rate</span>
+                  <span className="text-xl font-bold text-red-600">
+                    {stripeData.metrics?.subscriptions?.churn_rate || '0'}%
+                  </span>
+                </div>
+              </div>
+            </GlassCard>
+          </div>
+        </StaggerItem>
+      )}
+
+      {/* Recent Transactions */}
+      {stripeData?.recent_transactions && stripeData.recent_transactions.length > 0 && (
+        <StaggerItem>
+          <GlassCard variant="frosted" glow className="p-6">
+            <h3 className="text-lg font-semibold text-black mb-4">Recent Transactions</h3>
+            <div className="space-y-3">
+              {stripeData.recent_transactions.slice(0, 5).map((transaction: any) => (
+                <div key={transaction.id} className="flex items-center justify-between p-3 bg-white/50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-lg flex items-center justify-center">
+                      <DollarSign className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-black">
+                        {transaction.description || 'Payment'}
+                      </p>
+                      <p className="text-xs text-black/60">
+                        {new Date(transaction.created * 1000).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-green-600">
+                      ${(transaction.amount / 100).toFixed(2)}
+                    </p>
+                    <p className="text-xs text-black/60">
+                      {transaction.status}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </GlassCard>
+        </StaggerItem>
+      )}
 
       {/* Quick Actions with Glass Effect */}
       <StaggerItem>

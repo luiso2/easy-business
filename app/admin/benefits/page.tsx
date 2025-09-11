@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { GlassCard } from '@/components/glass/GlassCard';
 import { GlassButton } from '@/components/glass/GlassButton';
 import { AppleModal } from '@/components/ui/AppleModal';
@@ -31,6 +31,73 @@ export default function BenefitsPage() {
   const [selectedBenefit, setSelectedBenefit] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [benefits, setBenefits] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchBenefits();
+  }, []);
+
+  const fetchBenefits = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('/api/benefits');
+      if (response.ok) {
+        const data = await response.json();
+        setBenefits(data.benefits || []);
+      }
+    } catch (error) {
+      console.error('Error fetching benefits:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCreateBenefit = async (benefitData: any) => {
+    try {
+      const response = await fetch('/api/benefits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(benefitData)
+      });
+      if (response.ok) {
+        await fetchBenefits();
+        setCreateModalOpen(false);
+      }
+    } catch (error) {
+      console.error('Error creating benefit:', error);
+    }
+  };
+
+  const handleUpdateBenefit = async (benefitData: any) => {
+    try {
+      const response = await fetch('/api/benefits', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(benefitData)
+      });
+      if (response.ok) {
+        await fetchBenefits();
+        setEditModalOpen(false);
+        setSelectedBenefit(null);
+      }
+    } catch (error) {
+      console.error('Error updating benefit:', error);
+    }
+  };
+
+  const handleDeleteBenefit = async (benefitId: string) => {
+    try {
+      const response = await fetch(`/api/benefits?id=${benefitId}`, {
+        method: 'DELETE'
+      });
+      if (response.ok) {
+        await fetchBenefits();
+      }
+    } catch (error) {
+      console.error('Error deleting benefit:', error);
+    }
+  };
 
   const categories = [
     { id: 'all', name: 'All Categories', icon: Package },
@@ -38,10 +105,15 @@ export default function BenefitsPage() {
     { id: 'food', name: 'Food', icon: ShoppingBag },
     { id: 'services', name: 'Services', icon: Zap },
     { id: 'discounts', name: 'Discounts', icon: Tag },
-    { id: 'special', name: 'Special', icon: Star }
+    { id: 'special', name: 'Special', icon: Star },
+    { id: 'rewards', name: 'Rewards', icon: Award },
+    { id: 'wellness', name: 'Wellness', icon: Zap },
+    { id: 'digital', name: 'Digital', icon: Package },
+    { id: 'travel', name: 'Travel', icon: Package },
+    { id: 'entertainment', name: 'Entertainment', icon: Star }
   ];
 
-  const benefits = [
+  const mockBenefits = [
     {
       id: 1,
       name: 'Free Coffee',
@@ -106,24 +178,11 @@ export default function BenefitsPage() {
       redemptions: 45,
       maxPerCustomer: 1,
       value: '$25.00'
-    },
-    {
-      id: 6,
-      name: 'Gift Voucher',
-      description: '$10 voucher for any purchase',
-      category: 'discounts',
-      creditCost: 10,
-      icon: '🎁',
-      image: '/api/placeholder/200/150',
-      active: false,
-      redemptions: 12,
-      maxPerCustomer: 1,
-      value: '$10.00'
     }
   ];
 
   const stats = [
-    { label: 'Active Benefits', value: benefits.filter(b => b.active).length, icon: Gift, color: 'text-green-500' },
+    { label: 'Active Benefits', value: benefits.filter(b => b.isActive).length, icon: Gift, color: 'text-green-500' },
     { label: 'Total Redemptions', value: '1,234', icon: TrendingUp, color: 'text-blue-500' },
     { label: 'Avg Credit Cost', value: '4.2', icon: CreditCard, color: 'text-purple-500' },
     { label: 'Most Popular', value: 'Free Coffee', icon: Award, color: 'text-yellow-500' }
@@ -253,11 +312,11 @@ export default function BenefitsPage() {
                 {/* Status Badge */}
                 <div className="flex items-center justify-between mb-4">
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                    benefit.active 
+                    benefit.isActive 
                       ? 'bg-green-100 text-green-800' 
                       : 'bg-gray-100 text-black'
                   }`}>
-                    {benefit.active ? 'Active' : 'Inactive'}
+                    {benefit.isActive ? 'Active' : 'Inactive'}
                   </span>
                   <span className="text-xs text-black capitalize bg-gray-100 px-2 py-1 rounded">
                     {benefit.category}
@@ -278,7 +337,15 @@ export default function BenefitsPage() {
                     <Edit className="w-4 h-4 mr-1" />
                     Edit
                   </GlassButton>
-                  <GlassButton variant="danger" size="sm">
+                  <GlassButton 
+                    variant="danger" 
+                    size="sm"
+                    onClick={() => {
+                      if (confirm('Are you sure you want to delete this benefit?')) {
+                        handleDeleteBenefit(benefit.id);
+                      }
+                    }}
+                  >
                     <Trash2 className="w-4 h-4" />
                   </GlassButton>
                 </div>
@@ -299,7 +366,7 @@ export default function BenefitsPage() {
         title={editModalOpen ? 'Edit Benefit' : 'Create New Benefit'}
         size="lg"
       >
-        <div className="space-y-6">
+        <form id="benefit-form" className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-black mb-2">
@@ -307,21 +374,32 @@ export default function BenefitsPage() {
               </label>
               <input
                 type="text"
+                name="name"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
                 placeholder="e.g., Free Coffee"
                 defaultValue={selectedBenefit?.name}
+                required
               />
             </div>
             <div>
               <label className="block text-sm font-medium text-black mb-2">
                 Category
               </label>
-              <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black">
+              <select 
+                name="category" 
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+                defaultValue={selectedBenefit?.category || 'beverages'}
+              >
                 <option value="beverages">Beverages</option>
                 <option value="food">Food</option>
                 <option value="services">Services</option>
                 <option value="discounts">Discounts</option>
                 <option value="special">Special</option>
+                <option value="rewards">Rewards</option>
+                <option value="wellness">Wellness</option>
+                <option value="digital">Digital</option>
+                <option value="travel">Travel</option>
+                <option value="entertainment">Entertainment</option>
               </select>
             </div>
           </div>
@@ -331,10 +409,12 @@ export default function BenefitsPage() {
               Description
             </label>
             <textarea
+              name="description"
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
               rows={3}
               placeholder="Describe this benefit..."
               defaultValue={selectedBenefit?.description}
+              required
             />
           </div>
 
@@ -345,9 +425,12 @@ export default function BenefitsPage() {
               </label>
               <input
                 type="number"
+                name="creditCost"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
                 placeholder="5"
-                defaultValue={selectedBenefit?.creditCost}
+                defaultValue={selectedBenefit?.creditCost || 0}
+                min="0"
+                required
               />
             </div>
             <div>
@@ -356,6 +439,7 @@ export default function BenefitsPage() {
               </label>
               <input
                 type="text"
+                name="value"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
                 placeholder="$10.00"
                 defaultValue={selectedBenefit?.value}
@@ -367,30 +451,37 @@ export default function BenefitsPage() {
               </label>
               <input
                 type="number"
+                name="maxPerCustomer"
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
                 placeholder="Unlimited"
                 defaultValue={selectedBenefit?.maxPerCustomer}
+                min="1"
               />
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-black mb-2">
-              Upload Image
+              Icon (Emoji)
             </label>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors cursor-pointer">
-              <Image className="w-12 h-12 text-black mx-auto mb-2" />
-              <p className="text-sm text-black">Drop image here or click to upload</p>
-              <p className="text-xs text-black mt-1">PNG, JPG up to 2MB</p>
-            </div>
+            <input
+              type="text"
+              name="icon"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black text-2xl text-center"
+              placeholder="🎁"
+              defaultValue={selectedBenefit?.icon || '🎁'}
+              maxLength={2}
+            />
+            <p className="text-xs text-gray-500 mt-1">Enter an emoji to represent this benefit</p>
           </div>
 
           <div className="flex items-center">
             <input
               type="checkbox"
               id="active"
+              name="active"
               className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-              defaultChecked={selectedBenefit?.active ?? true}
+              defaultChecked={selectedBenefit?.isActive ?? true}
             />
             <label htmlFor="active" className="ml-2 text-sm text-black">
               Active (available for redemption)
@@ -399,6 +490,7 @@ export default function BenefitsPage() {
 
           <div className="flex gap-3 justify-end pt-4 border-t">
             <button
+              type="button"
               onClick={() => {
                 setCreateModalOpen(false);
                 setEditModalOpen(false);
@@ -408,11 +500,35 @@ export default function BenefitsPage() {
             >
               Cancel
             </button>
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+            <button 
+              type="button"
+              onClick={() => {
+                const form = document.getElementById('benefit-form') as HTMLFormElement;
+                const formData = new FormData(form);
+                const benefitData = {
+                  id: selectedBenefit?.id,
+                  name: formData.get('name') as string,
+                  description: formData.get('description') as string,
+                  category: formData.get('category') as string,
+                  creditCost: parseInt(formData.get('creditCost') as string) || 0,
+                  value: formData.get('value') as string,
+                  maxPerCustomer: formData.get('maxPerCustomer') ? parseInt(formData.get('maxPerCustomer') as string) : null,
+                  icon: formData.get('icon') as string || '🎁',
+                  isActive: (formData.get('active') as string) === 'on'
+                };
+                
+                if (editModalOpen) {
+                  handleUpdateBenefit(benefitData);
+                } else {
+                  handleCreateBenefit(benefitData);
+                }
+              }}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            >
               {editModalOpen ? 'Save Changes' : 'Create Benefit'}
             </button>
           </div>
-        </div>
+        </form>
       </AppleModal>
     </StaggerContainer>
   );

@@ -55,12 +55,12 @@ export default function EmployeesPage() {
   });
 
   const availablePermissions = [
-    { value: 'manage_coupons', label: 'Gestionar cupones' },
-    { value: 'view_subscriptions', label: 'Ver suscripciones' },
-    { value: 'manage_customers', label: 'Gestionar clientes' },
-    { value: 'view_reports', label: 'Ver reportes' },
-    { value: 'manage_products', label: 'Gestionar productos' },
-    { value: 'manage_settings', label: 'Configurar sistema' }
+    { value: 'manage_coupons', label: 'Manage Coupons' },
+    { value: 'view_subscriptions', label: 'View Subscriptions' },
+    { value: 'manage_customers', label: 'Manage Customers' },
+    { value: 'view_reports', label: 'View Reports' },
+    { value: 'manage_products', label: 'Manage Products' },
+    { value: 'manage_settings', label: 'System Settings' }
   ];
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export default function EmployeesPage() {
         const data = await response.json();
         setEmployees(data.data || []);
       } else {
-        toast.error('Error al cargar empleados');
+        toast.error('Error loading employees');
       }
     } catch (error) {
       console.error('Error fetching employees:', error);
@@ -97,22 +97,22 @@ export default function EmployeesPage() {
       });
 
       if (response.ok) {
-        toast.success('Empleado creado exitosamente');
+        toast.success('Employee created successfully');
         setShowCreateModal(false);
         setNewEmployee({ name: '', email: '', password: '', permissions: [] });
         fetchEmployees();
       } else {
         const data = await response.json();
-        toast.error(data.error || 'Error al crear empleado');
+        toast.error(data.error || 'Error creating employee');
       }
     } catch (error) {
       console.error('Error creating employee:', error);
-      toast.error('Error al crear empleado');
+      toast.error('Error creating employee');
     }
   };
 
   const handleDeleteEmployee = async (employeeId: string) => {
-    if (!confirm('¿Estás seguro de que deseas eliminar este empleado?')) {
+    if (!confirm('Are you sure you want to delete this employee?')) {
       return;
     }
 
@@ -122,15 +122,15 @@ export default function EmployeesPage() {
       });
 
       if (response.ok) {
-        toast.success('Empleado eliminado exitosamente');
+        toast.success('Employee deleted successfully');
         fetchEmployees();
       } else {
         const data = await response.json();
-        toast.error(data.error || 'Error al eliminar empleado');
+        toast.error(data.error || 'Error deleting employee');
       }
     } catch (error) {
       console.error('Error deleting employee:', error);
-      toast.error('Error al eliminar empleado');
+      toast.error('Error deleting employee');
     }
   };
 
@@ -144,7 +144,7 @@ export default function EmployeesPage() {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('es-ES', {
+    return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -178,11 +178,11 @@ export default function EmployeesPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-black">Empleados</h1>
-          <p className="text-black mt-1">Gestiona el acceso de tu equipo</p>
+          <h1 className="text-3xl font-bold text-black">Employees</h1>
+          <p className="text-black mt-1">Manage your team access</p>
         </div>
         <Button onClick={() => setShowCreateModal(true)} icon={<Plus size={20} />}>
-          Agregar Empleado
+          Add Employee
         </Button>
       </div>
 
@@ -192,7 +192,7 @@ export default function EmployeesPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-black">Total Empleados</p>
+                <p className="text-sm text-black">Total Employees</p>
                 <p className="text-2xl font-bold">{employees.length}</p>
               </div>
               <Users className="text-blue-500" size={32} />
@@ -203,7 +203,7 @@ export default function EmployeesPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-black">Activos</p>
+                <p className="text-sm text-black">Active</p>
                 <p className="text-2xl font-bold">
                   {employees.filter(e => e.isActive).length}
                 </p>
@@ -229,7 +229,7 @@ export default function EmployeesPage() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-black">Nuevos (30d)</p>
+                <p className="text-sm text-black">New (30d)</p>
                 <p className="text-2xl font-bold">
                   {employees.filter(e => {
                     const created = new Date(e.createdAt);
@@ -250,25 +250,25 @@ export default function EmployeesPage() {
         <CardHeader>
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <CardTitle>Lista de Empleados</CardTitle>
-              <CardDescription>Todos los empleados con acceso al sistema</CardDescription>
+              <CardTitle>Employee List</CardTitle>
+              <CardDescription>All employees with system access</CardDescription>
             </div>
             <div className="flex gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:flex-initial">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-black" size={18} />
                 <input
                   type="text"
-                  placeholder="Buscar empleados..."
+                  placeholder="Search employees..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <Button variant="outline" size="md" icon={<Filter size={18} />}>
-                Filtros
+                Filters
               </Button>
               <Button variant="outline" size="md" icon={<Download size={18} />}>
-                Exportar
+                Export
               </Button>
             </div>
           </div>
@@ -277,15 +277,15 @@ export default function EmployeesPage() {
           {filteredEmployees.length === 0 ? (
             <div className="text-center py-12">
               <Users className="mx-auto text-black mb-4" size={48} />
-              <h3 className="text-lg font-medium text-black mb-2">Sin empleados</h3>
+              <h3 className="text-lg font-medium text-black mb-2">No employees</h3>
               <p className="text-black mb-4">
                 {searchQuery 
-                  ? 'No se encontraron empleados con ese criterio de búsqueda.'
-                  : 'Aún no has agregado empleados a tu negocio.'}
+                  ? 'No employees found matching the search criteria.'
+                  : 'You haven\'t added any employees to your business yet.'}
               </p>
               {!searchQuery && (
                 <Button onClick={() => setShowCreateModal(true)} icon={<Plus size={20} />}>
-                  Agregar Primer Empleado
+                  Add First Employee
                 </Button>
               )}
             </div>
@@ -294,13 +294,13 @@ export default function EmployeesPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Empleado</TableHead>
-                    <TableHead>Rol</TableHead>
-                    <TableHead>Permisos</TableHead>
-                    <TableHead>Estado</TableHead>
-                    <TableHead>Último Acceso</TableHead>
-                    <TableHead>Creado</TableHead>
-                    <TableHead className="text-right">Acciones</TableHead>
+                    <TableHead>Employee</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Permissions</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Last Access</TableHead>
+                    <TableHead>Created</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -321,7 +321,7 @@ export default function EmployeesPage() {
                       </TableCell>
                       <TableCell>
                         <Badge variant={employee.role === 'super_admin' ? 'primary' : 'secondary'}>
-                          {employee.role === 'super_admin' ? 'Super Admin' : 'Empleado'}
+                          {employee.role === 'super_admin' ? 'Super Admin' : 'Employee'}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -333,18 +333,18 @@ export default function EmployeesPage() {
                           ))}
                           {employee.permissions.length > 2 && (
                             <Badge variant="default" size="sm">
-                              +{employee.permissions.length - 2} más
+                              +{employee.permissions.length - 2} more
                             </Badge>
                           )}
                         </div>
                       </TableCell>
                       <TableCell>
                         <Badge variant={employee.isActive ? 'success' : 'danger'}>
-                          {employee.isActive ? 'Activo' : 'Inactivo'}
+                          {employee.isActive ? 'Active' : 'Inactive'}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-sm text-black">
-                        {employee.lastLoginAt ? formatDate(employee.lastLoginAt) : 'Nunca'}
+                        {employee.lastLoginAt ? formatDate(employee.lastLoginAt) : 'Never'}
                       </TableCell>
                       <TableCell className="text-sm text-black">
                         {formatDate(employee.createdAt)}
@@ -383,43 +383,43 @@ export default function EmployeesPage() {
       <AppleModal
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
-        title="Agregar Nuevo Empleado"
-        subtitle="Crea una cuenta para un nuevo miembro del equipo"
+        title="Add New Employee"
+        subtitle="Create an account for a new team member"
         size="md"
       >
         <form onSubmit={handleCreateEmployee} className="space-y-5">
           <div>
             <label className="block text-sm text-gray-700 mb-2">
-              Nombre Completo
+              Full Name
             </label>
             <input
               type="text"
               required
               value={newEmployee.name}
               onChange={(e) => setNewEmployee({ ...newEmployee, name: e.target.value })}
-              placeholder="Juan Pérez"
+              placeholder="John Doe"
               className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:border-blue-500 transition-colors"
             />
           </div>
 
           <div>
             <label className="block text-sm text-gray-700 mb-2">
-              Correo Electrónico
+              Email Address
             </label>
             <input
               type="email"
               required
               value={newEmployee.email}
               onChange={(e) => setNewEmployee({ ...newEmployee, email: e.target.value })}
-              placeholder="juan@empresa.com"
+              placeholder="john@company.com"
               className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:border-blue-500 transition-colors"
             />
-            <p className="text-xs text-gray-500 mt-1">Se enviará un email de bienvenida a esta dirección</p>
+            <p className="text-xs text-gray-500 mt-1">A welcome email will be sent to this address</p>
           </div>
 
           <div>
             <label className="block text-sm text-gray-700 mb-2">
-              Contraseña Temporal
+              Temporary Password
             </label>
             <input
               type="password"
@@ -429,12 +429,12 @@ export default function EmployeesPage() {
               placeholder="••••••••"
               className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-900 bg-white focus:outline-none focus:border-blue-500 transition-colors"
             />
-            <p className="text-xs text-gray-500 mt-1">Mínimo 8 caracteres. El empleado deberá cambiarla en su primer acceso.</p>
+            <p className="text-xs text-gray-500 mt-1">Minimum 8 characters. The employee must change it on first access.</p>
           </div>
 
           <div>
             <label className="block text-sm text-gray-700 mb-2">
-              Permisos
+              Permissions
             </label>
             <div className="space-y-2 max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-3 bg-white">
               {availablePermissions.map((permission) => (
@@ -457,13 +457,13 @@ export default function EmployeesPage() {
               onClick={() => setShowCreateModal(false)}
               className="px-6 py-2.5 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors font-medium"
             >
-              Cancelar
+              Cancel
             </button>
             <button
               type="submit"
               className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
             >
-              Crear Empleado
+              Create Employee
             </button>
           </div>
         </form>

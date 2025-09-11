@@ -293,15 +293,18 @@ export default function IntegrationsPage() {
               {integrations
                 .filter(i => i.category === category)
                 .map(integration => (
-                  <GlassCard 
+                  <div
                     key={integration.id}
-                    variant="liquid"
-                    className="p-6 hover:scale-105 transition-transform cursor-pointer"
                     onClick={() => {
                       setSelectedIntegration(integration);
                       setConfigModalOpen(true);
                     }}
+                    className="cursor-pointer"
                   >
+                    <GlassCard 
+                      variant="liquid"
+                      className="p-6 hover:scale-105 transition-transform"
+                    >
                     <div className="flex items-start justify-between mb-4">
                       <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${integration.color} flex items-center justify-center`}>
                         <integration.icon className="w-6 h-6 text-white" />
@@ -341,14 +344,14 @@ export default function IntegrationsPage() {
                             <Settings className="w-4 h-4 mr-1" />
                             Configure
                           </GlassButton>
-                          <GlassButton 
-                            variant="default" 
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleTestConnection(integration);
-                            }}
-                          >
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <GlassButton 
+                              variant="default" 
+                              size="sm"
+                              onClick={() => {
+                                handleTestConnection(integration);
+                              }}
+                            >
                             {connectionStatus[integration.id] === 'testing' ? (
                               <RefreshCw className="w-4 h-4 animate-spin" />
                             ) : connectionStatus[integration.id] === 'success' ? (
@@ -359,6 +362,7 @@ export default function IntegrationsPage() {
                               <TestTube className="w-4 h-4" />
                             )}
                           </GlassButton>
+                          </div>
                         </>
                       ) : (
                         <GlassButton variant="primary" size="sm" fullWidth>
@@ -368,6 +372,7 @@ export default function IntegrationsPage() {
                       )}
                     </div>
                   </GlassCard>
+                  </div>
                 ))}
             </div>
           </div>

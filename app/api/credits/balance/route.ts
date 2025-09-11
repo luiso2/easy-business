@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const payload = await verifyToken(token);
+    const payload = await verifyToken(token) as any;
     const customerId = req.nextUrl.searchParams.get('customerId');
     
     // Get customer's current subscription and credits

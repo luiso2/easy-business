@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
+import { GlobalAIAssistant } from '@/components/ai/GlobalAIAssistant';
 
 interface User {
   id: string;
@@ -27,6 +28,7 @@ export default function AdminLayout({
   const [business, setBusiness] = useState<Business | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -66,14 +68,30 @@ export default function AdminLayout({
     return null;
   }
 
+  // Get current page name from pathname
+  const getCurrentPage = () => {
+    const path = pathname?.split('/').pop() || 'dashboard';
+    return path === 'admin' ? 'dashboard' : path;
+  };
+
   return (
-    <DashboardLayout
-      businessName={business?.name || 'Easy Business'}
-      userName={user?.name}
-      userEmail={user?.email}
-      userRole={user?.role}
-    >
-      {children}
-    </DashboardLayout>
+    <>
+      <DashboardLayout
+        businessName={business?.name || 'Easy Business'}
+        userName={user?.name}
+        userEmail={user?.email}
+        userRole={user?.role}
+      >
+        {children}
+      </DashboardLayout>
+      <GlobalAIAssistant 
+        currentPage={getCurrentPage()}
+        context={{
+          user,
+          business,
+          currentPath: pathname
+        }}
+      />
+    </>
   );
 }
