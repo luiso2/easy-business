@@ -415,7 +415,7 @@ export default function LandingPage() {
           <div className="text-center">
             <p className="mb-4">© 2024 {template.name}. All rights reserved.</p>
             <p className="text-sm text-gray-400">
-              Powered by <a href="https://www.merktop.com" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:text-blue-300">Merktop</a>
+              <a href="https://merktopai.com" target="_blank" rel="noopener noreferrer">Powered by <span className="text-blue-400 hover:text-blue-300">Merktop AI</span></a>
             </p>
           </div>
         </div>
