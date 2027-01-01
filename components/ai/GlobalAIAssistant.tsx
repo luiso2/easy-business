@@ -217,12 +217,12 @@ Just tell me what you want to create and I'll generate the code for you!`
                   </div>
                   <div className="flex items-center justify-center mt-2 gap-2">
                     <a 
-                      href="https://merktopai.com" 
+                      href="https://www.merktop.com" 
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="flex items-center gap-1 text-xs text-gray-500 hover:text-blue-600 transition-colors"
                     >
-                      Powered by <span className="font-semibold">Merktop AI</span>
+                      Powered by <span className="font-semibold">Merktop</span>
                     </a>
                   </div>
                 </div>
